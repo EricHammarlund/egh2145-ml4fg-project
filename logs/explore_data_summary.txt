@@ -1,0 +1,99 @@
+Reading Agarwal_K562.tsv (58.4 MB) ...
+
+======================================================================
+1. SHAPE AND COLUMNS
+======================================================================
+rows, columns: (226253, 4)
+
+columns:
+   'seq_id'                                 object     n_missing=0
+   'seq'                                    object     n_missing=0
+   'mean_value'                             float64    n_missing=0
+   'chrom'                                  object     n_missing=305
+
+first 3 rows:
+            seq_id                                                                                                                                                                                                                                     seq  mean_value chrom
+0           peak10  AGGACCGGATCAACTTGTCGCCTTAATCCAAGCCTACGTTTTTACACTTCTAGTAAGCCTCTACCTGCACGACAACACATAATGACCCACCAATCACATGCCTATCATATAGTAAAACCCAGCCCATGGCCCCTAACAGGGGCCCTCTCAGCCCTCCTAATGACCTCCGGCCTAGCCATGTGATTTCACTTCCACTCCACAACCCTCCTCATACTCATTGCGTGAACCGA      -0.490  chr1
+1  peak10_Reversed  AGGACCGGATCAACTAGTATGAGGAGGGTTGTGGAGTGGAAGTGAAATCACATGGCTAGGCCGGAGGTCATTAGGAGGGCTGAGAGGGCCCCTGTTAGGGGCCATGGGCTGGGTTTTACTATATGATAGGCATGTGATTGGTGGGTCATTATGTGTTGTCGTGCAGGTAGAGGCTTACTAGAAGTGTAAAAACGTAGGCTTGGATTAAGGCGACACATTGCGTGAACCGA      -0.131  chr1
+2         peak1000  AGGACCGGATCAACTCATCTACATAGAAGTCGCCCTGTCCGTGATGTCACCGACAGTGCCTTGCCCAGTCCCCGTCTGCCTTTCTGCCACTCAACCGACCAATCTGCTGCCAGAGTCGCCAAGAGGAAGTGACGTCTGCCTCTCCCTTTTTCCCTCCCGCCCCTGCGTCTGTTCTCTCCCAAAGAAGCTGGTCCTTAGCCTGTGTTAAGGAGCAACATTGCGTGAACCGA       0.628  chr1
+
+======================================================================
+2. COLUMN ROLES (auto-detected -- CHECK THESE)
+======================================================================
+sequence column : seq
+activity-like   : ['mean_value']
+standard-error  : []
+prediction-like : []   <-- exclude from any model input
+chromosome-like : chrom
+
+======================================================================
+3. SEQUENCES
+======================================================================
+length value counts (top 5):
+seq
+230    226253
+
+n unique sequences: 226253
+n duplicate rows by sequence: 0
+sequences containing N: 0
+GC fraction: mean=0.515 sd=0.083 min=0.235 max=0.783
+
+In the first 20,000 sequences, 0 also appear as the reverse complement of another.
+  (If this is large, orientation pairs are stored as separate rows and must be grouped before splitting.)
+
+======================================================================
+4. ACTIVITY AND UNCERTAINTY
+======================================================================
+mean_value: n=226253 missing=0
+count    226253.000000
+mean         -0.151788
+std           0.526151
+min          -2.135000
+25%          -0.517000
+50%          -0.257000
+75%           0.117000
+max           3.427000
+
+wrote figs/fig1_distributions.pdf
+
+======================================================================
+5. PCA OF K-MER COMPOSITION
+======================================================================
+computing 5-mer frequencies for 20000 sequences ...
+explained variance ratio (first 5 PCs): [0.03739999979734421, 0.021199999377131462, 0.015699999406933784, 0.013299999758601189, 0.010900000110268593]
+wrote figs/fig2_kmer_pca.pdf
+
+correlation of activity with GC fraction : r = 0.235
+correlation of activity with 5-mer PC1    : r = -0.231
+If these are appreciable, composition alone carries real signal, which
+is the confound Rafi et al. flagged for nearest-neighbour methods. Any
+k-mer or motif similarity effect has to be shown net of it.
+
+======================================================================
+6. CHROMOSOME FIELD
+======================================================================
+0
+chr1     22437
+chr2     19207
+chr11    18186
+chr6     13505
+chr8     12513
+chr3     11973
+chr7     11189
+chr16    10807
+chrX      9749
+chr12     9676
+chr20     9442
+chr17     9216
+chr5      9143
+chr10     9139
+chr4      8567
+chr19     8132
+chr9      7587
+chr15     6341
+chr14     5236
+chr22     4291
+chr18     3434
+chr13     3424
+chr21     2705
+chrY        49

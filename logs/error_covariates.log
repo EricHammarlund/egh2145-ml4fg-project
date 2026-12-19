@@ -1,0 +1,58 @@
+========================================================================
+per-sequence error against similarity covariates
+========================================================================
+training 58,429 rows (29,560 elements)   test 2,000 sequences
+
+cached matrices: motif test (2000, 1019), motif train (58429, 1019), sw (2000, 58429)
+computing max motif cosine against training ...
+  done in 0.0 min
+
+training 3 baseline models to average per-sequence error
+    [baseline s0 seed 0] 58,429 rows, stopped epoch 32, val MSE 0.1681, val R2 +0.322, 1.1 min
+    [baseline s1 seed 1] 58,429 rows, stopped epoch 36, val MSE 0.1715, val R2 +0.308, 1.2 min
+    [baseline s2 seed 2] 58,429 rows, stopped epoch 25, val MSE 0.1680, val R2 +0.322, 0.9 min
+
+mean squared error over 3 seeds: 0.1771
+
+------------------------------------------------------------------------
+univariate Pearson r with mean squared error
+------------------------------------------------------------------------
+    gc           r = +0.1229
+    max_sw       r = +0.0516
+    motif_norm   r = +0.1277
+    max_cos      r = +0.1078
+
+------------------------------------------------------------------------
+multiple regression, squared error ~ standardised covariates
+------------------------------------------------------------------------
+    term               beta     HC1 se       t         p
+    intercept        0.1771     0.0067   26.33     0.000
+    gc               0.0251     0.0083    3.02     0.003
+    max_sw           0.0177     0.0110    1.60     0.109
+    motif_norm       0.0272     0.0089    3.05     0.002
+    max_cos          0.0008     0.0099    0.08     0.933
+    R2 = 0.0248   n = 2000
+
+------------------------------------------------------------------------
+same model on absolute error (squared error is very skewed)
+------------------------------------------------------------------------
+    term               beta     HC1 se       t         p
+    intercept        0.3217     0.0055   58.65     0.000
+    gc               0.0316     0.0064    4.91     0.000
+    max_sw           0.0119     0.0079    1.50     0.132
+    motif_norm       0.0196     0.0082    2.39     0.017
+    max_cos         -0.0017     0.0087   -0.19     0.846
+    R2 = 0.0317   n = 2000
+
+------------------------------------------------------------------------
+restricted to no detectable homolog, max_sw <= 60 (n = 1747)
+------------------------------------------------------------------------
+    term               beta     HC1 se       t         p
+    intercept        0.1730     0.0067   25.88     0.000
+    gc               0.0319     0.0082    3.89     0.000
+    motif_norm       0.0216     0.0096    2.25     0.025
+    max_cos          0.0045     0.0099    0.46     0.646
+    R2 = 0.0302   n = 1747
+
+wrote out_covariates/error_covariates.npz and out_covariates/covariates_summary.txt
+total 3.3 min

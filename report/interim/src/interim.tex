@@ -1,0 +1,271 @@
+\documentclass[10pt]{article}
+
+\usepackage[margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{multicol}
+
+\titlespacing*{\section}{0pt}{7pt}{2pt}
+\titleformat{\section}{\normalfont\bfseries}{}{0pt}{}
+\captionsetup{font=small, labelfont=bf, skip=3pt}
+\setlength{\parskip}{1.5pt}
+\setlength{\parindent}{0pt}
+\setlength{\bibsep}{0pt}
+\setlength{\textfloatsep}{6pt}
+\setlength{\intextsep}{6pt}
+\renewcommand{\refname}{\normalsize References}
+
+\raggedbottom
+\begin{document}
+
+\begin{center}
+{\large\bfseries Alignment or motif space? Comparing train--test similarity\\
+definitions in MPRA activity models}\\[2pt]
+Eric Hammarlund \quad$|$\quad egh2145 \quad$|$\quad COMS W4762 interim report
+\end{center}
+
+\vspace{-3pt}
+
+\section{Introduction}
+
+Models that predict regulatory activity from DNA sequence are tested on held-out
+chromosomes, with the assumption that sequences from different chromosomes are
+independent. Rafi et al.\ show they are not \citep{rafi2026homology}. About half of the
+human genome comes from repeat elements, homologous sequences turn up on many
+chromosomes, and a model can score well on held-out data by recognizing near-copies of
+what it trained on. The same leakage reaches the validation set, so the metrics for when
+to stop training may stop working as intended and model selection degrades.
+
+Rafi et al.\ define homology by Smith--Waterman local alignment, which looks for a long
+run of near-identical bases. In their paper, they only note that two sequences can
+acquire the same binding sites independently, with no common ancestor, and that alignment
+scores such pairs low by design, but they do not test this claim or the implications. I
+believe it is worth checking, because a convolutional network realistically does not
+respond to ancestry, rather its first layer learns motifs. This means a model that
+memorizes motif content, while being tested with splits defined by alignment, may still
+overperform because of leakage that goes unreported.
+
+One important caveat is that shared motifs are not automatically leakage. For instance, a
+model that learns that a GATA site beside a CACCC box means high activity in K562 has
+learned something real about regulation, not memorized a particular training example.
+This work counts an effect as leakage when predictions depend on particular training
+examples rather than on rules that generalize. This is an important distinction,
+particularly when these models predict non-coding variant effects and recognition fails
+on exactly the mutated sequences of interest.
+
+\section{Data}
+
+I use the K562 lentiMPRA of Agarwal et al.\ \citep{agarwal2025mpra}, in the preprocessed
+form Rafi et al.\ deposited on Zenodo (doi:10.5281/zenodo.14715096): 226,253 rows with an
+element ID, 230 bases of DNA, an activity value, and a chromosome. Activity is the
+log$_2$ ratio of RNA to DNA reads, measuring how strongly an element drove a reporter
+gene, normalized by copy number. It averages $-0.152$ (sd 0.526, Figure~\ref{fig:data}a),
+consistent with fewer than half of candidate elements being active. Looking at the data
+turned up four details that the paper does not make obvious.
+
+\textbf{Sequences are 230\,bp, not 200.} The first and last 15 bases are identical in
+every row (\texttt{AGGACCGGATCAACT}, \texttt{CATTGCGTGAACCGA}), which are the cloning
+adapters. If these were left in, they would add a constant to every similarity score,
+which matters most for motif cosine, where a shared component pulls all the profiles
+toward each other. Thus, they needed to be trimmed first in preprocessing.
+
+\textbf{Orientation pairs are separate rows}, the reverse copy marked by a
+\texttt{\_Reversed} suffix. But, only the insert is reverse-complemented and the adapters
+stay forward, so my crude check for the reverse-complement using the whole sequences
+failed, which is why I missed them at first. Because both copies share a chromosome, the
+default split handles the pairs correctly at full scale, but for my first-pass
+subsampling experiments I had to group them by element, to avoid comparing a sequence
+against its own complement.
+
+\textbf{GC content predicts activity at least modestly by itself}, at $r = 0.235$. A PCA
+of 5-mer frequencies supports this as well. There are no discrete clusters, the first
+five components explain under 10\% of the variance, and the first component is a smooth
+GC gradient that runs opposite to activity ($r = -0.231$, Figure~\ref{fig:data}c). Rafi
+et al.\ flag this confound too, and for the metrics I evaluate to be informative they
+will have to beat this baseline.
+
+\textbf{No standard errors.} Finally, in order to get precision weighting as discussed in
+my proposal, the Agarwal supplementary data will be needed, as the K562 lentiMPRA file
+alone only carries one activity value per row with nothing about its uncertainty.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.42\textwidth]{fig1_distributions.pdf}\\[2pt]
+\includegraphics[width=0.50\textwidth]{fig2_kmer_pca.pdf}
+\caption{Top: distribution of (a) activity and (b) GC fraction across all 226,253
+records. Bottom: PCA of 5-mer frequencies for 20,000 sequences, colored by (c) GC and
+(d) activity.}
+\label{fig:data}
+\end{figure}
+
+\section{Methods}
+
+For each test sequence I compute its maximum similarity to the training set three ways.
+Firstly, there is \emph{Smith--Waterman local alignment}, scored as in Rafi et al.\ ($+1$
+match, $-1$ mismatch, $-2$ gap open, $-1$ gap extend) using \texttt{parasail}, which is
+the current standard and serves as an ancestry measure. \emph{Jaccard over canonical
+8-mers} is the fraction of distinct 8-base substrings two sequences share, each 8-mer and
+its reverse complement counted once. An 8-mer either matches or it does not, and its
+position is discarded, so this measure is blind both to arrangement and to the mismatches
+real binding sites tolerate. For \emph{motif profile cosine} I use JASPAR, a public
+database of transcription factor binding preferences that I downloaded separately from
+the MPRA data. Each entry records how strongly each base at each position of a binding
+site favors binding. Running all 1,019 vertebrate matrices along a sequence on both
+strands and keeping the best score per motif \citep{rauluseviciute2024jaspar} gives every
+sequence a list of 1,019 numbers, and comparing two such lists by cosine determines
+whether the same factors could bind both. GC fraction is used throughout as a control.
+
+Experiment 1 reproduces OverfitNN from Rafi et al., which predicts a test sequence's
+activity by averaging the measured activity of its ten nearest training sequences.
+Changing what ``nearest'' means determines which definition of similarity picks neighbors
+whose labels are informative. A fourth version picks neighbors by GC content alone, to
+suss out if motif similarity is a glorified way to detect composition, in which case this
+control would perform just as well. The results are reported using nested linear
+regressions. Each starts from GC, adds alignment score, then measures how much $R^2$
+rises when k-mer or motif similarity goes on top.
+
+\textbf{Subsampling mistake.} My first pass scored 2,000 test sequences against a
+2,000-sequence training subsample, 3.4\% of the real training set. However, I noticed
+that this may artificially make alignment look worse, while not affecting the other
+methods. In the dataset, homology is a feature of a specific pair, so sampling 3.4\% of
+the training set gives any particular near-twin a 3.4\% chance of being present, while
+every test sequence will have some most-similar training sequence at any sample size.
+Against all 58,429 training sequences, alignment's $R^2$ rose from 0.050 to 0.138 and the
+share of test sequences with a detectable homolog went from 6.8\% to 12.7\%. Therefore,
+all the results below use the full training set with 2,000 test sequences.
+
+\section{Preliminary results}
+
+\textbf{How much homology is there?} Unrelated 200\,bp sequences still share short
+matches by chance and local alignment takes the best stretch anywhere in the pair, so
+background sits above zero, around 29, which is the median maximum score. Rafi et al.\
+used 60 as the threshold. Of 2,000 test sequences, 253 (12.7\%) were above that
+threshold. The rest sit at or near background.
+
+\textbf{The measures disagree.} Alignment and 8-mer Jaccard correlate at Pearson 0.880
+but Spearman 0.624 (Figure~\ref{fig:agree}). I think that gap is informative, because a
+high Pearson with a much lower Spearman means a minority of points is responsible for the
+correlation. In other words, the homologous pairs agree strongly while the rest barely
+agree at all. Alignment against motif cosine is weak for both Pearson and Spearman (0.428
+and 0.262). To split the test set, I cut the alignment axis at the homology threshold of
+60, and the motif axis at its median. This puts 834 test sequences in the cell that
+current practice would treat as clean, meaning no detectable alignment but high motif
+similarity.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.58\textwidth]{fig3_measure_agreement_full.pdf}
+\caption{Maximum similarity of each test sequence to the training set under pairs of
+definitions. Red line: the homology threshold of 60. Most sequences sit at background
+alignment score while spanning the full range of motif similarity.}
+\label{fig:agree}
+\end{figure}
+
+\textbf{Motif-defined neighborhoods carry more signal} (Table~\ref{tab:onn}). Averaging
+the ten nearest training sequences predicts held-out activity better when ``nearest''
+means shared motif content than shared ancestry. The GC control rules out the obvious
+alternative, since picking neighbors by GC alone adds essentially nothing over just
+knowing GC directly. GC alone explains $R^2 = 0.0515$ of test activity, adding
+alignment-chosen neighbors brings it to 0.1491, and adding motif-chosen neighbors on top
+of both reaches 0.2470. Therefore, motif similarity adds 0.098 beyond alignment and
+composition together.
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{minipage}{0.46\textwidth}\centering
+\caption{Experiment 1, $n=2{,}000$ test sequences against all 58,429 training sequences.}
+\label{tab:onn}
+\begin{tabular}{lcc}
+\toprule
+Neighbor definition & $r$ & $R^2$ \\
+\midrule
+Motif profile cosine      & $+0.470$ & 0.220 \\
+Canonical 8-mer Jaccard   & $+0.400$ & 0.160 \\
+Smith--Waterman           & $+0.372$ & 0.138 \\
+\midrule
+GC-chosen neighbors       & $+0.150$ & 0.023 \\
+GC value alone            & $+0.227$ & 0.051 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}{0.50\textwidth}\centering
+\caption{Neighbor-label transfer within fifths of maximum alignment score. The
+definitions converge only in the top bin.}
+\label{tab:strata}
+\begin{tabular}{lrcc}
+\toprule
+Max align.\ & $n$ & Align.-chosen & Motif-chosen \\
+\midrule
+22--26  & 272 & $+0.209$ & $+0.430$ \\
+26--28  & 478 & $+0.294$ & $+0.427$ \\
+28--30  & 373 & $+0.168$ & $+0.334$ \\
+30--38  & 459 & $+0.383$ & $+0.511$ \\
+38--188 & 418 & $+0.538$ & $+0.546$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\textbf{The gap opens up where alignment finds nothing} (Table~\ref{tab:strata}).
+Splitting the test set into fifths by maximum alignment score, motif-chosen neighbors win
+in every stratum except the top one, where the two are essentially the same. That top
+fifth is where the actual homologs are. When I restricted to the 253 sequences above the
+homology threshold, alignment reaches $R^2 = 0.323$ against 0.375 for motif content.
+However, I am not yet sure whether to call that a real difference at this sample size.
+
+This is the main preliminary result so far. Where alignment detects homology, the two
+definitions pick equally informative neighbors, which is what should happen. But where it
+detects nothing, which is 87\% of the test set, motif-defined neighbors still predict
+activity. This suggests that sequences which look clean under the alignment definition
+are not necessarily clean, which is promising for the hypothesis.
+
+\textbf{What did not work.} The raw motif cosines all fall in a narrow band between 0.73
+and 0.97, which suggested to me that the profiles share a large constant component
+compressing the differences between them. I tried mean-centering them first, but it made
+both things worse (Figure~\ref{fig:agree}, right). The correlation with GC rose from
+0.285 to 0.394 and the OverfitNN $R^2$ fell from 0.220 to 0.200. My guess is that
+subtracting the mean leaves behind the dominant axis of variation in motif space, which
+appears to be GC.
+
+\section{Next steps}
+
+So far the comparison only uses 2,000 of the 167,519 test sequences, and scaling up to
+all of them is the main remaining work. This will need the approximate methods raised in
+the proposal feedback, because an exhaustive motif-profile cosine over the full test set
+is on the order of $10^{10}$ pairs. I plan to index the training profiles with an
+approximate nearest-neighbor library and to write MinHash with locality-sensitive hashing
+for the k-mer axis myself rather than call one. I worked through LSH in an algorithms
+course this semester, and I want to set the band and row counts against the Jaccard
+threshold I actually care about rather than take a library's defaults. Alignment will not
+need recomputation, since the Zenodo release includes BLAST output for the whole dataset
+with the raw score in column 13, which should also let me check my scores against theirs.
+
+First, the results so far come from only one of the three chromosomal splits that Rafi et
+al.\ provide, and should be repeated across all three. Second, Experiment 3 recomputes
+their memorization metric using motif-defined rather than alignment-defined neighbors,
+which is what actually separates memorization from legitimate grammar. Finally, as
+mentioned before, the measurement errors need to be considered using the Agarwal
+supplementary data before precision weighting is possible.
+
+AlphaGenome is still a potential extension, as time permits. Pretraining contamination is
+still the main concern, as every natural element in this dataset was in the pretraining
+corpus, so there is no unexposed comparison group among them. The designed sequences of
+Gosai et al.\ \citep{gosai2024design} are the only unexposed set available, if I get that
+far.
+
+\vspace{-2pt}
+\begin{multicols}{2}
+\scriptsize
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{multicols}
+
+\end{document}

@@ -1,0 +1,40 @@
+# data -- large, and not mine to redistribute
+*.tsv
+*.gz
+*.tar
+gosai_test.txt
+jaspar_pfms.txt
+chromosomal_splits/
+
+# computed artefacts
+*.npy
+*.npz
+out_subsample/
+out_full/*
+out_ablation/*
+out_checks/
+out_covariates/*
+figs/
+!out_ablation/ablation_results.csv
+!out_full/max_similarities_full.npz
+!out_covariates/error_covariates.npz
+
+# run logs are tracked on purpose: they are the record of what was run
+
+# report: the submitted PDF and its source are tracked, drafts are not
+report/**/old/
+*.aux
+*.bbl
+*.blg
+*.out
+*.synctex.gz
+
+# python
+__pycache__/
+venv/
+.bak_rename/
+
+.DS_Store
+
+# the overview cartoon is hand-composed, not a reproducible analysis output
+make_cartoon.py

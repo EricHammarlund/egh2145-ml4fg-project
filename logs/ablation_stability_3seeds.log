@@ -1,0 +1,52 @@
+training 58,429 rows (29,560 elements)   test 2,000 sequences
+
+loading cached similarities ...
+
+TARGETS: 834 test sequences with max SW <= 60 and motif cosine above its median
+REST:    1166 test sequences
+
+VALIDATION: 2,956 elements / 5,834 rows, held fixed and never ablated
+
+--- k = 10: top-10 motif neighbours of the targets ---
+  2,644 distinct training ELEMENTS -> 5,214 rows (8.9% of training)
+  removed rows mean activity -0.131 vs kept -0.150
+  random control: 2,644 elements -> 5,235 rows, mean activity -0.151
+
+======================================================================
+TRAINING  (3 seed(s) x 3 conditions)
+======================================================================
+    [baseline seed 0] 58,429 rows, stopped epoch 32, val MSE 0.1681, val R2 +0.322, 0.9 min
+    [motif-k10 seed 0] 53,215 rows, stopped epoch 26, val MSE 0.1754, val R2 +0.293, 0.7 min
+    [random-k10 seed 0] 53,194 rows, stopped epoch 18, val MSE 0.1768, val R2 +0.287, 0.5 min
+    [baseline seed 1] 58,429 rows, stopped epoch 36, val MSE 0.1715, val R2 +0.308, 1.2 min
+    [motif-k10 seed 1] 53,215 rows, stopped epoch 19, val MSE 0.1774, val R2 +0.284, 0.6 min
+    [random-k10 seed 1] 53,194 rows, stopped epoch 26, val MSE 0.1763, val R2 +0.289, 0.8 min
+    [baseline seed 2] 58,429 rows, stopped epoch 25, val MSE 0.1680, val R2 +0.322, 0.8 min
+    [motif-k10 seed 2] 53,215 rows, stopped epoch 22, val MSE 0.1722, val R2 +0.306, 0.7 min
+    [random-k10 seed 2] 53,194 rows, stopped epoch 28, val MSE 0.1705, val R2 +0.312, 0.8 min
+
+======================================================================
+TRAINING STABILITY
+======================================================================
+  baseline val R2 across 3 seeds: +0.322, +0.308, +0.322
+  spread 0.014
+
+======================================================================
+RESULT: change in mean squared error vs the baseline model
+======================================================================
+condition            targets        rest    difference       relative
+baseline MSE          0.1947      0.1645                             
+motif k=10           +0.0034     -0.0005       +0.0040        +2.09pp
+                              per-seed diff: +0.0106, +0.0054, -0.0041
+random k=10          +0.0073     +0.0013       +0.0060        +2.94pp
+                              per-seed diff: -0.0014, +0.0087, +0.0106
+
+======================================================================
+PAIRED TEST: per-seed (motif DiD - random DiD)
+======================================================================
+  k=10: +0.0120, -0.0033, -0.0147
+    mean -0.0020   sd 0.0134   95% CI [-0.0353, +0.0313]   t=-0.26  p=0.822
+    -> interval spans zero: no detectable difference.
+       resolving a 0.005 effect would need ~134 seeds.
+
+wrote out_ablation/ablation_summary.txt and out_ablation/ablation_results.csv

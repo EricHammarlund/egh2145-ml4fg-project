@@ -1,0 +1,195 @@
+training 58,429 rows (29,560 elements)   test 2,000 sequences
+
+loading cached similarities ...
+
+TARGETS: 834 test sequences with max SW <= 60 and motif cosine above its median
+REST:    1166 test sequences
+
+VALIDATION: 2,956 elements / 5,834 rows, held fixed and never ablated
+
+--- k = 1: top-1 motif neighbours of the targets ---
+  657 distinct training ELEMENTS -> 1,291 rows (2.2% of training)
+  removed rows mean activity -0.150 vs kept -0.149
+  random control: 657 elements -> 1,297 rows, mean activity -0.169
+
+--- k = 3: top-3 motif neighbours of the targets ---
+  1,244 distinct training ELEMENTS -> 2,447 rows (4.2% of training)
+  removed rows mean activity -0.132 vs kept -0.149
+  random control: 1,244 elements -> 2,459 rows, mean activity -0.151
+
+--- k = 10: top-10 motif neighbours of the targets ---
+  2,644 distinct training ELEMENTS -> 5,214 rows (8.9% of training)
+  removed rows mean activity -0.131 vs kept -0.150
+  random control: 2,644 elements -> 5,236 rows, mean activity -0.155
+
+======================================================================
+TRAINING  (18 seed(s) x 7 conditions)
+======================================================================
+    [baseline seed 0] 58,429 rows, stopped epoch 32, val MSE 0.1681, val R2 +0.322, 1.0 min
+    [motif-k1 seed 0] 57,138 rows, stopped epoch 22, val MSE 0.1703, val R2 +0.313, 0.7 min
+    [random-k1 seed 0] 57,132 rows, stopped epoch 24, val MSE 0.1719, val R2 +0.307, 0.8 min
+    [motif-k3 seed 0] 55,982 rows, stopped epoch 20, val MSE 0.1720, val R2 +0.306, 0.6 min
+    [random-k3 seed 0] 55,970 rows, stopped epoch 23, val MSE 0.1739, val R2 +0.299, 0.7 min
+    [motif-k10 seed 0] 53,215 rows, stopped epoch 26, val MSE 0.1754, val R2 +0.293, 0.8 min
+    [random-k10 seed 0] 53,193 rows, stopped epoch 24, val MSE 0.1742, val R2 +0.297, 0.7 min
+    [baseline seed 1] 58,429 rows, stopped epoch 36, val MSE 0.1715, val R2 +0.308, 1.2 min
+    [motif-k1 seed 1] 57,138 rows, stopped epoch 30, val MSE 0.1740, val R2 +0.298, 1.0 min
+    [random-k1 seed 1] 57,132 rows, stopped epoch 23, val MSE 0.1717, val R2 +0.307, 0.7 min
+    [motif-k3 seed 1] 55,982 rows, stopped epoch 29, val MSE 0.1750, val R2 +0.294, 0.9 min
+    [random-k3 seed 1] 55,970 rows, stopped epoch 28, val MSE 0.1754, val R2 +0.292, 0.8 min
+    [motif-k10 seed 1] 53,215 rows, stopped epoch 19, val MSE 0.1774, val R2 +0.284, 0.5 min
+    [random-k10 seed 1] 53,193 rows, stopped epoch 19, val MSE 0.1778, val R2 +0.283, 0.5 min
+    [baseline seed 2] 58,429 rows, stopped epoch 25, val MSE 0.1680, val R2 +0.322, 0.8 min
+    [motif-k1 seed 2] 57,138 rows, stopped epoch 22, val MSE 0.1758, val R2 +0.291, 0.7 min
+    [random-k1 seed 2] 57,132 rows, stopped epoch 17, val MSE 0.1770, val R2 +0.286, 0.5 min
+    [motif-k3 seed 2] 55,982 rows, stopped epoch 27, val MSE 0.1694, val R2 +0.317, 0.8 min
+    [random-k3 seed 2] 55,970 rows, stopped epoch 31, val MSE 0.1684, val R2 +0.321, 0.9 min
+    [motif-k10 seed 2] 53,215 rows, stopped epoch 22, val MSE 0.1722, val R2 +0.306, 0.6 min
+    [random-k10 seed 2] 53,193 rows, stopped epoch 23, val MSE 0.1722, val R2 +0.305, 0.7 min
+    [baseline seed 3] 58,429 rows, stopped epoch 15, val MSE 0.1842, val R2 +0.257, 0.5 min
+    [motif-k1 seed 3] 57,138 rows, stopped epoch 36, val MSE 0.1696, val R2 +0.316, 1.1 min
+    [random-k1 seed 3] 57,132 rows, stopped epoch 24, val MSE 0.1724, val R2 +0.305, 0.7 min
+    [motif-k3 seed 3] 55,982 rows, stopped epoch 33, val MSE 0.1754, val R2 +0.293, 1.0 min
+    [random-k3 seed 3] 55,970 rows, stopped epoch 25, val MSE 0.1696, val R2 +0.316, 0.7 min
+    [motif-k10 seed 3] 53,215 rows, stopped epoch 31, val MSE 0.1742, val R2 +0.297, 0.9 min
+    [random-k10 seed 3] 53,193 rows, stopped epoch 31, val MSE 0.1745, val R2 +0.296, 0.9 min
+    [baseline seed 4] 58,429 rows, stopped epoch 30, val MSE 0.1712, val R2 +0.309, 1.0 min
+    [motif-k1 seed 4] 57,138 rows, stopped epoch 27, val MSE 0.1732, val R2 +0.301, 0.8 min
+    [random-k1 seed 4] 57,132 rows, stopped epoch 23, val MSE 0.1729, val R2 +0.303, 0.7 min
+    [motif-k3 seed 4] 55,982 rows, stopped epoch 24, val MSE 0.1713, val R2 +0.309, 0.7 min
+    [random-k3 seed 4] 55,970 rows, stopped epoch 19, val MSE 0.1733, val R2 +0.301, 0.6 min
+    [motif-k10 seed 4] 53,215 rows, stopped epoch 31, val MSE 0.1787, val R2 +0.279, 0.9 min
+    [random-k10 seed 4] 53,193 rows, stopped epoch 28, val MSE 0.1732, val R2 +0.301, 0.8 min
+    [baseline seed 5] 58,429 rows, stopped epoch 30, val MSE 0.1691, val R2 +0.318, 1.0 min
+    [motif-k1 seed 5] 57,138 rows, stopped epoch 19, val MSE 0.1712, val R2 +0.309, 0.6 min
+    [random-k1 seed 5] 57,132 rows, stopped epoch 15, val MSE 0.1861, val R2 +0.249, 0.5 min
+    [motif-k3 seed 5] 55,982 rows, stopped epoch 25, val MSE 0.1701, val R2 +0.314, 0.7 min
+    [random-k3 seed 5] 55,970 rows, stopped epoch 23, val MSE 0.1692, val R2 +0.318, 0.7 min
+    [motif-k10 seed 5] 53,215 rows, stopped epoch 21, val MSE 0.1765, val R2 +0.288, 0.6 min
+    [random-k10 seed 5] 53,193 rows, stopped epoch 24, val MSE 0.1749, val R2 +0.294, 0.7 min
+    [baseline seed 6] 58,429 rows, stopped epoch 22, val MSE 0.1685, val R2 +0.320, 0.7 min
+    [motif-k1 seed 6] 57,138 rows, stopped epoch 27, val MSE 0.1731, val R2 +0.302, 0.8 min
+    [random-k1 seed 6] 57,132 rows, stopped epoch 23, val MSE 0.1703, val R2 +0.313, 0.7 min
+    [motif-k3 seed 6] 55,982 rows, stopped epoch 23, val MSE 0.1706, val R2 +0.312, 0.7 min
+    [random-k3 seed 6] 55,970 rows, stopped epoch 15, val MSE 0.1891, val R2 +0.237, 0.4 min
+    [motif-k10 seed 6] 53,215 rows, stopped epoch 22, val MSE 0.1750, val R2 +0.294, 0.6 min
+    [random-k10 seed 6] 53,193 rows, stopped epoch 28, val MSE 0.1711, val R2 +0.310, 0.8 min
+    [baseline seed 7] 58,429 rows, stopped epoch 29, val MSE 0.1704, val R2 +0.313, 0.9 min
+    [motif-k1 seed 7] 57,138 rows, stopped epoch 24, val MSE 0.1702, val R2 +0.313, 0.7 min
+    [random-k1 seed 7] 57,132 rows, stopped epoch 27, val MSE 0.1698, val R2 +0.315, 0.8 min
+    [motif-k3 seed 7] 55,982 rows, stopped epoch 21, val MSE 0.1776, val R2 +0.284, 0.6 min
+    [random-k3 seed 7] 55,970 rows, stopped epoch 27, val MSE 0.1737, val R2 +0.299, 0.8 min
+    [motif-k10 seed 7] 53,215 rows, stopped epoch 28, val MSE 0.1722, val R2 +0.306, 0.8 min
+    [random-k10 seed 7] 53,193 rows, stopped epoch 25, val MSE 0.1720, val R2 +0.306, 0.7 min
+    [baseline seed 8] 58,429 rows, stopped epoch 24, val MSE 0.1713, val R2 +0.309, 0.7 min
+    [motif-k1 seed 8] 57,138 rows, stopped epoch 32, val MSE 0.1756, val R2 +0.292, 1.0 min
+    [random-k1 seed 8] 57,132 rows, stopped epoch 43, val MSE 0.1753, val R2 +0.293, 1.3 min
+    [motif-k3 seed 8] 55,982 rows, stopped epoch 22, val MSE 0.1747, val R2 +0.296, 0.6 min
+    [random-k3 seed 8] 55,970 rows, stopped epoch 32, val MSE 0.1731, val R2 +0.302, 0.9 min
+    [motif-k10 seed 8] 53,215 rows, stopped epoch 37, val MSE 0.1772, val R2 +0.285, 1.0 min
+    [random-k10 seed 8] 53,193 rows, stopped epoch 22, val MSE 0.1722, val R2 +0.305, 0.6 min
+    [baseline seed 9] 58,429 rows, stopped epoch 42, val MSE 0.1674, val R2 +0.325, 1.3 min
+    [motif-k1 seed 9] 57,138 rows, stopped epoch 28, val MSE 0.1679, val R2 +0.323, 0.8 min
+    [random-k1 seed 9] 57,132 rows, stopped epoch 31, val MSE 0.1686, val R2 +0.320, 0.9 min
+    [motif-k3 seed 9] 55,982 rows, stopped epoch 27, val MSE 0.1692, val R2 +0.317, 0.8 min
+    [random-k3 seed 9] 55,970 rows, stopped epoch 28, val MSE 0.1727, val R2 +0.304, 0.8 min
+    [motif-k10 seed 9] 53,215 rows, stopped epoch 28, val MSE 0.1713, val R2 +0.309, 0.8 min
+    [random-k10 seed 9] 53,193 rows, stopped epoch 26, val MSE 0.1708, val R2 +0.311, 0.7 min
+    [baseline seed 10] 58,429 rows, stopped epoch 23, val MSE 0.1683, val R2 +0.321, 0.7 min
+    [motif-k1 seed 10] 57,138 rows, stopped epoch 17, val MSE 0.1758, val R2 +0.291, 0.5 min
+    [random-k1 seed 10] 57,132 rows, stopped epoch 21, val MSE 0.1706, val R2 +0.312, 0.6 min
+    [motif-k3 seed 10] 55,982 rows, stopped epoch 18, val MSE 0.1753, val R2 +0.293, 0.5 min
+    [random-k3 seed 10] 55,970 rows, stopped epoch 30, val MSE 0.1714, val R2 +0.309, 0.9 min
+    [motif-k10 seed 10] 53,215 rows, stopped epoch 18, val MSE 0.1774, val R2 +0.284, 0.5 min
+    [random-k10 seed 10] 53,193 rows, stopped epoch 25, val MSE 0.1726, val R2 +0.304, 0.7 min
+    [baseline seed 11] 58,429 rows, stopped epoch 26, val MSE 0.1691, val R2 +0.318, 0.8 min
+    [motif-k1 seed 11] 57,138 rows, stopped epoch 33, val MSE 0.1734, val R2 +0.300, 1.0 min
+    [random-k1 seed 11] 57,132 rows, stopped epoch 25, val MSE 0.1701, val R2 +0.314, 0.8 min
+    [motif-k3 seed 11] 55,982 rows, stopped epoch 22, val MSE 0.1738, val R2 +0.299, 0.6 min
+    [random-k3 seed 11] 55,970 rows, stopped epoch 24, val MSE 0.1736, val R2 +0.300, 0.7 min
+    [motif-k10 seed 11] 53,215 rows, stopped epoch 36, val MSE 0.1744, val R2 +0.297, 1.0 min
+    [random-k10 seed 11] 53,193 rows, stopped epoch 36, val MSE 0.1714, val R2 +0.309, 1.0 min
+    [baseline seed 12] 58,429 rows, stopped epoch 28, val MSE 0.1673, val R2 +0.325, 0.9 min
+    [motif-k1 seed 12] 57,138 rows, stopped epoch 26, val MSE 0.1720, val R2 +0.306, 0.8 min
+    [random-k1 seed 12] 57,132 rows, stopped epoch 26, val MSE 0.1719, val R2 +0.307, 0.8 min
+    [motif-k3 seed 12] 55,982 rows, stopped epoch 23, val MSE 0.1713, val R2 +0.309, 0.7 min
+    [random-k3 seed 12] 55,970 rows, stopped epoch 22, val MSE 0.1743, val R2 +0.297, 0.6 min
+    [motif-k10 seed 12] 53,215 rows, stopped epoch 28, val MSE 0.1701, val R2 +0.314, 0.8 min
+    [random-k10 seed 12] 53,193 rows, stopped epoch 26, val MSE 0.1750, val R2 +0.294, 0.7 min
+    [baseline seed 13] 58,429 rows, stopped epoch 26, val MSE 0.1695, val R2 +0.316, 0.8 min
+    [motif-k1 seed 13] 57,138 rows, stopped epoch 23, val MSE 0.1705, val R2 +0.312, 0.7 min
+    [random-k1 seed 13] 57,132 rows, stopped epoch 30, val MSE 0.1679, val R2 +0.323, 1.3 min
+    [motif-k3 seed 13] 55,982 rows, stopped epoch 21, val MSE 0.1668, val R2 +0.327, 0.8 min
+    [random-k3 seed 13] 55,970 rows, stopped epoch 25, val MSE 0.1765, val R2 +0.288, 1.5 min
+    [motif-k10 seed 13] 53,215 rows, stopped epoch 23, val MSE 0.1774, val R2 +0.284, 1.7 min
+    [random-k10 seed 13] 53,193 rows, stopped epoch 23, val MSE 0.1740, val R2 +0.298, 1.6 min
+    [baseline seed 14] 58,429 rows, stopped epoch 23, val MSE 0.1712, val R2 +0.309, 1.8 min
+    [motif-k1 seed 14] 57,138 rows, stopped epoch 24, val MSE 0.1700, val R2 +0.314, 1.9 min
+    [random-k1 seed 14] 57,132 rows, stopped epoch 25, val MSE 0.1654, val R2 +0.333, 1.9 min
+    [motif-k3 seed 14] 55,982 rows, stopped epoch 31, val MSE 0.1690, val R2 +0.319, 2.3 min
+    [random-k3 seed 14] 55,970 rows, stopped epoch 17, val MSE 0.1748, val R2 +0.295, 1.3 min
+    [motif-k10 seed 14] 53,215 rows, stopped epoch 24, val MSE 0.1794, val R2 +0.277, 112.3 min
+    [random-k10 seed 14] 53,193 rows, stopped epoch 23, val MSE 0.1720, val R2 +0.306, 1.9 min
+    [baseline seed 15] 58,429 rows, stopped epoch 30, val MSE 0.1688, val R2 +0.319, 2.3 min
+    [motif-k1 seed 15] 57,138 rows, stopped epoch 26, val MSE 0.1723, val R2 +0.305, 0.9 min
+    [random-k1 seed 15] 57,132 rows, stopped epoch 23, val MSE 0.1725, val R2 +0.304, 0.8 min
+    [motif-k3 seed 15] 55,982 rows, stopped epoch 28, val MSE 0.1689, val R2 +0.319, 0.9 min
+    [random-k3 seed 15] 55,970 rows, stopped epoch 27, val MSE 0.1721, val R2 +0.306, 0.9 min
+    [motif-k10 seed 15] 53,215 rows, stopped epoch 31, val MSE 0.1734, val R2 +0.301, 0.9 min
+    [random-k10 seed 15] 53,193 rows, stopped epoch 27, val MSE 0.1728, val R2 +0.303, 0.8 min
+    [baseline seed 16] 58,429 rows, stopped epoch 24, val MSE 0.1712, val R2 +0.310, 0.8 min
+    [motif-k1 seed 16] 57,138 rows, stopped epoch 22, val MSE 0.1698, val R2 +0.315, 0.7 min
+    [random-k1 seed 16] 57,132 rows, stopped epoch 29, val MSE 0.1681, val R2 +0.322, 0.9 min
+    [motif-k3 seed 16] 55,982 rows, stopped epoch 25, val MSE 0.1742, val R2 +0.297, 0.8 min
+    [random-k3 seed 16] 55,970 rows, stopped epoch 23, val MSE 0.1724, val R2 +0.305, 0.7 min
+    [motif-k10 seed 16] 53,215 rows, stopped epoch 22, val MSE 0.1702, val R2 +0.314, 0.6 min
+    [random-k10 seed 16] 53,193 rows, stopped epoch 19, val MSE 0.1737, val R2 +0.300, 0.6 min
+    [baseline seed 17] 58,429 rows, stopped epoch 20, val MSE 0.1702, val R2 +0.314, 0.7 min
+    [motif-k1 seed 17] 57,138 rows, stopped epoch 25, val MSE 0.1700, val R2 +0.315, 0.8 min
+    [random-k1 seed 17] 57,132 rows, stopped epoch 27, val MSE 0.1707, val R2 +0.312, 0.9 min
+    [motif-k3 seed 17] 55,982 rows, stopped epoch 22, val MSE 0.1721, val R2 +0.306, 0.7 min
+    [random-k3 seed 17] 55,970 rows, stopped epoch 18, val MSE 0.1798, val R2 +0.275, 0.6 min
+    [motif-k10 seed 17] 53,215 rows, stopped epoch 27, val MSE 0.1716, val R2 +0.308, 0.8 min
+    [random-k10 seed 17] 53,193 rows, stopped epoch 20, val MSE 0.1767, val R2 +0.287, 0.6 min
+
+======================================================================
+TRAINING STABILITY
+======================================================================
+  baseline val R2 across 18 seeds: +0.322, +0.308, +0.322, +0.257, +0.309, +0.318, +0.320, +0.313, +0.309, +0.325, +0.321, +0.318, +0.325, +0.316, +0.309, +0.319, +0.310, +0.314
+  spread 0.068
+
+======================================================================
+RESULT: change in mean squared error vs the baseline model
+======================================================================
+condition            targets        rest    difference       relative
+baseline MSE          0.1958      0.1640                             
+motif k=1            -0.0015     -0.0008       -0.0007        -0.30pp
+                              per-seed diff: -0.0027, -0.0033, -0.0058, -0.0113, -0.0063, +0.0070, -0.0024, -0.0001, +0.0219, -0.0020, -0.0023, +0.0059, -0.0041, +0.0013, +0.0050, +0.0019, -0.0073, -0.0089
+random k=1           -0.0010     +0.0012       -0.0021        -1.22pp
+                              per-seed diff: +0.0046, -0.0017, -0.0042, -0.0036, -0.0029, +0.0077, -0.0079, +0.0009, +0.0047, +0.0000, -0.0082, -0.0094, -0.0136, +0.0053, +0.0047, -0.0038, -0.0098, -0.0015
+motif k=3            +0.0021     +0.0007       +0.0014        +0.62pp
+                              per-seed diff: +0.0064, +0.0029, +0.0055, +0.0028, -0.0026, -0.0000, -0.0036, +0.0042, +0.0092, +0.0012, -0.0030, -0.0018, -0.0098, -0.0023, +0.0088, +0.0066, -0.0017, +0.0016
+random k=3           +0.0018     +0.0026       -0.0008        -0.69pp
+                              per-seed diff: -0.0067, +0.0018, +0.0069, -0.0098, -0.0059, -0.0029, -0.0033, -0.0125, +0.0060, +0.0102, -0.0042, +0.0050, -0.0014, +0.0203, -0.0047, +0.0032, -0.0117, -0.0055
+motif k=10           +0.0028     +0.0019       +0.0009        +0.28pp
+                              per-seed diff: +0.0106, +0.0054, -0.0041, -0.0046, +0.0086, +0.0046, -0.0042, -0.0112, +0.0128, +0.0030, -0.0092, +0.0001, -0.0039, +0.0064, -0.0060, +0.0064, -0.0054, +0.0072
+random k=10          +0.0032     +0.0019       +0.0013        +0.49pp
+                              per-seed diff: +0.0040, -0.0077, +0.0040, +0.0013, -0.0102, +0.0084, +0.0014, +0.0042, +0.0113, +0.0089, -0.0037, -0.0086, -0.0083, +0.0097, -0.0006, +0.0046, -0.0121, +0.0174
+
+======================================================================
+PAIRED TEST: per-seed (motif DiD - random DiD)
+======================================================================
+  k=1: -0.0074, -0.0016, -0.0017, -0.0076, -0.0033, -0.0006, +0.0055, -0.0010, +0.0171, -0.0020, +0.0059, +0.0153, +0.0096, -0.0040, +0.0004, +0.0057, +0.0025, -0.0074
+    mean +0.0014   sd 0.0072   95% CI [-0.0022, +0.0050]   t=+0.82  p=0.422
+    -> interval spans zero: no detectable difference.
+       resolving a 0.005 effect would need ~10 seeds.
+  k=3: +0.0130, +0.0011, -0.0014, +0.0126, +0.0032, +0.0029, -0.0003, +0.0167, +0.0033, -0.0089, +0.0012, -0.0068, -0.0084, -0.0226, +0.0135, +0.0034, +0.0101, +0.0071
+    mean +0.0022   sd 0.0097   95% CI [-0.0026, +0.0070]   t=+0.96  p=0.350
+    -> interval spans zero: no detectable difference.
+       resolving a 0.005 effect would need ~17 seeds.
+  k=10: +0.0066, +0.0131, -0.0080, -0.0059, +0.0188, -0.0038, -0.0056, -0.0154, +0.0015, -0.0059, -0.0055, +0.0087, +0.0044, -0.0033, -0.0055, +0.0017, +0.0067, -0.0101
+    mean -0.0004   sd 0.0087   95% CI [-0.0048, +0.0039]   t=-0.20  p=0.842
+    -> interval spans zero: no detectable difference.
+       resolving a 0.005 effect would need ~14 seeds.
+
+wrote out_ablation/ablation_summary.txt and out_ablation/ablation_results.csv

@@ -1,0 +1,407 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[utf8]{inputenc}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{multicol}
+
+\titlespacing*{\section}{0pt}{5pt}{1pt}
+\titleformat{\section}{\normalfont\bfseries}{}{0pt}{}
+\captionsetup{font=small, labelfont=bf, skip=3pt}
+\setlength{\parskip}{1.5pt}
+\setlength{\parindent}{0pt}
+\setlength{\bibsep}{0pt}
+\setlength{\textfloatsep}{5pt}
+\setlength{\intextsep}{5pt}
+\renewcommand{\refname}{\normalsize References}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\UrlOrds}
+\makeatother
+\begin{document}
+
+\begin{center}
+{\large\bfseries Alignment or motif space? Comparing train--test similarity\\
+definitions in MPRA activity models}\\[2pt]
+Eric Hammarlund \quad$|$\quad egh2145 \quad$|$\quad COMS W4762 final report\\[1pt]
+{\small Code, logs and figures: \url{https://github.com/EricHammarlund/egh2145-ml4fg-project}}
+\end{center}
+
+\vspace{-3pt}
+
+\section{Abstract}
+
+Train--test splits in regulatory genomics are often made by chromosome and checked for
+leakage using local alignment. Two sequences can share short motifs even when they align
+poorly. I asked whether that similarity helps a convolutional neural network (CNN) on
+held-out sequences, using K562 activity measurements from the lentiviral massively
+parallel reporter assay (MPRA) of Agarwal et al. I compared Smith--Waterman alignment,
+canonical 8-mer Jaccard, and cosine similarity between JASPAR motif profiles. Across
+2,000 test sequences, motif neighbors predicted activity better than alignment
+neighbors (squared Pearson correlation 0.221 versus 0.138, difference 0.083, 95\% CI
+$[0.045, 0.121]$). The gap was larger among sequences without a detectable homolog.
+I then removed motif-nearest training elements and retrained the CNN. Compared with
+random deletion of the same number of elements, I found no detectable excess error on
+the targeted test sequences relative to the rest. In a separate regression, maximum
+motif similarity to training had little association with CNN error after adjustment.
+
+\section{Introduction}
+
+Models that predict regulatory activity from DNA sequence are often tested on held-out
+chromosomes. Rafi et al.\ show that close copies can still occur on both sides of the
+split \citep{rafi2026homology}. A model can score well by recognizing near-copies of
+sequences it trained on. If those copies also cross into validation, they can affect
+which model is selected or when training stops.
+
+Rafi et al.\ use Smith--Waterman local alignment to identify likely homologs. They note
+that two sequences can acquire similar binding sites independently. If those sites
+occur in different positions or orders, the sequences may align poorly. A CNN can
+still learn to recognize short sequence patterns, so I wanted to know whether shared
+motifs could make it easier to predict examples on the other side of the split.
+
+Shared motifs are not automatically leakage, though. A model that learns that a GATA site
+beside a CACCC box means high activity in K562 has learned something real about
+regulation, not memorized a training example. Here, an effect counts as leakage when
+predictions depend on particular training examples rather than on rules that generalize.
+The distinction matters for non-coding variant prediction, where the model has to
+predict how a change to the sequence affects activity.
+
+My contribution is to treat the definition of similarity as part of the leakage question.
+I extend Rafi et al.'s nearest-neighbor comparison to 8-mer overlap and motif similarity,
+then test by intervention, rather than by correlation alone, whether a CNN relies on the
+neighbors that motif similarity selects. I first compare how well each set of neighbors predicts activity, including
+a control based on GC content. I then remove motif neighbors and retrain the CNN to
+see whether error increases more on the targets after motif deletion than after random deletion
+(Figure~\ref{fig:cartoon}). A separate regression checks whether CNN error varies with
+similarity to training after accounting for properties of the test sequence itself.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.76\textwidth]{fig0_cartoon.pdf}
+\caption{(a) Example of a held-out sequence with close motif neighbors and no detectable
+homolog at the alignment cutoff. (b) Retraining after motif-targeted or random deletion.}
+\label{fig:cartoon}
+\end{figure}
+
+\section{Data}
+
+I use the K562 lentiMPRA of Agarwal et al.\ \citep{agarwal2025mpra}, in the preprocessed
+form Rafi et al.\ deposited on Zenodo (doi:10.5281/zenodo.14715096): 226,253 rows with an
+element ID, 230 bases of DNA, an activity value, and a chromosome. The MPRA inserts each candidate
+element upstream of a minimal promoter and measures how much transcript it produces, so activity is the log$_2$ ratio of RNA to DNA
+reads, normalized by copy number. Mean activity is $-0.152$ (SD 0.526,
+Figure~\ref{fig:data}a).
+
+\textbf{Cloning adapters.} The first and last 15 bases are identical across the 230\,bp
+records. I trim these adapters before scoring similarity so that the comparison uses
+only the 200\,bp inserts.
+
+\textbf{Orientation pairs are separate rows}, the reverse copy marked by a
+\texttt{\_Reversed} suffix. Only the insert is reverse-complemented while the adapters
+stay forward, which is why my check for reverse complements over whole sequences missed
+them. I keep the two orientations of each element on the same side of the split and
+remove both when an element is selected for deletion.
+
+\textbf{GC content and activity.} The two are correlated ($r = 0.235$). A PCA of 5-mer
+frequencies shows no discrete clusters, under 10\% of the variance in five components,
+and a first component that is a smooth GC gradient running opposite to activity
+($r = -0.231$, Figure~\ref{fig:pca}). Rafi et al.\ attribute
+OverfitNN's residual performance at low similarity to neighbors sharing GC content. I
+therefore compare motif and alignment neighbors with neighbors chosen by GC alone.
+
+\textbf{Chromosomal split.} I exclude 305 rows with no chromosome assignment, leaving
+225,948. I use Rafi et al.'s split 0 unchanged so that the OverfitNN comparison runs on
+their partition (Appendix).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.44\textwidth]{fig1_distributions.pdf}
+\caption{Distribution of (a) activity and (b) GC fraction across all 226,253 records.}
+\label{fig:data}
+\end{figure}
+
+\section{Methods}
+
+For each test sequence I compute its maximum similarity to the training set three ways.
+\emph{Smith--Waterman local alignment} is scored as in Rafi et al.\ ($+1$ match, $-1$
+mismatch, $-2$ gap open, $-1$ gap extend) using \texttt{parasail}, and stands in for
+shared ancestry. \emph{Jaccard over canonical 8-mers} divides the number of distinct
+8-mers in both sequences by the number in either sequence, treating an 8-mer and its
+reverse complement as the same word. For
+\emph{motif profile cosine} I use JASPAR, a public database recording how strongly each
+base at each position of a binding site favors binding. Running all 1,019 vertebrate
+matrices along a sequence on both strands and keeping the best score per motif
+\citep{rauluseviciute2024jaspar} gives each sequence a profile of 1,019 scores. I compare
+these profiles by cosine similarity. Alignment scores stretches that can include
+mismatches and gaps. Jaccard counts exact words anywhere in the insert, and motif
+cosine compares the best-scoring match to each motif regardless of its position.
+
+\textbf{Experiment 1} reproduces OverfitNN from Rafi et al., which predicts a test
+sequence's activity by averaging the measured activity of its ten nearest training
+sequences. I compare the three similarity measures and a fourth version that picks
+neighbors by GC alone. For the nested regressions, I fit activity in the test sample
+using GC fraction and the OverfitNN prediction from alignment neighbors. I then add
+the prediction from either Jaccard or motif neighbors and report the change in
+in-sample $R^2$. For the difference in squared Pearson correlation, I bootstrap the
+test sequences 10,000 times, using the same sampled rows for both measures.
+
+\textbf{Experiment 2} tests whether removing motif neighbors affects a trained model.
+I train a CNN on split 0 with three convolutional layers (128, 64 and 64
+channels, widths 7, 5 and 3) each with batch normalization and max pooling, then two
+fully connected layers, about 470k parameters, Adam at $3\times10^{-4}$, early stopping
+on a held-out 10\% of training elements.
+
+I target the 834 test sequences with maximum alignment score at most 60 and motif
+similarity above the median. I rank neighbors in the full training partition, take the
+top $k$ per target, and remove the selected elements except those held out for validation.
+For the control I remove the same number of randomly chosen elements. In each condition,
+I retrain from scratch and compare the change in mean squared error (MSE) on the
+targets with the change on the other 1,166 test sequences. Figure~\ref{fig:ablation}
+compares this target-versus-rest difference between motif and random deletion, paired
+by seed. At $k=1$, 3 and 10, motif deletion removes 2.2\%, 4.2\% and 8.9\% of the rows
+in the training partition. I use 18 seeds per removal size.
+
+\textbf{Experiment 3} tests for an association between similarity to training and CNN
+error. For each of the 2,000 test sequences I take the mean squared error of three
+independently seeded baseline models and regress it on four standardized predictors: GC
+content, maximum alignment score, the norm of the sequence's own motif profile, and
+maximum motif cosine to training. The profile norm adjusts for the tendency of sequences
+with stronger motif scores to have more similar neighbors. I use
+heteroskedasticity-robust standard errors. All three experiments use the same random
+sample of 2,000 test elements, with one sequence per element, and search for neighbors
+in the full partition of 58,429 training rows.
+
+\section{Results}
+
+\textbf{Agreement between similarity measures.} Most maximum local alignment scores
+are near 29. Only 253 of the 2,000 test sequences (12.7\%) exceed the cutoff of 60 used
+by Rafi et al. Alignment and 8-mer Jaccard have Pearson correlation 0.880 and Spearman
+correlation 0.624 (Figure~\ref{fig:agree}). Alignment and motif cosine agree less
+closely (0.428 and 0.262). Of the 1,747 sequences at or below the alignment cutoff,
+834 have motif cosine above the test-sample median.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.84\textwidth]{fig3_measure_agreement_full.pdf}
+\caption{Maximum similarity of each test sequence to the training set. The vertical
+line marks the alignment cutoff of 60. Each dashed line marks the median of the
+measure on that panel's vertical axis.}
+\label{fig:agree}
+\end{figure}
+
+\textbf{Activity prediction from neighbors.} The difference in squared Pearson
+correlation between motif and alignment neighbors is $+0.083$ (95\% CI
+$[+0.045, +0.121]$, Table~\ref{tab:onn}). Neighbors chosen by GC alone perform
+worse than using GC fraction directly ($r^2=0.023$ versus 0.051). In the nested regression, GC fraction
+alone gives an in-sample $R^2$ of 0.052. Adding the prediction from alignment
+neighbors raises it to 0.149, and adding the prediction from motif neighbors raises
+it to 0.247.
+
+\begin{table}[!htb]
+\centering\footnotesize
+\begin{minipage}{0.52\textwidth}\centering
+\caption{Experiment 1, $n=2{,}000$ test sequences against 58,429 training rows.
+The difference in $r^2$ has a 95\% interval from 10,000 paired bootstrap resamples.
+Predictive $R^2$ is $1-\mathrm{SSE}/\mathrm{SST}$.}
+\label{tab:onn}
+\begin{tabular}{lccc}
+\toprule
+Neighbor definition & $r$ & $r^2$ & pred.\ $R^2$ \\
+\midrule
+Motif profile cosine      & $+0.470$ & 0.221 & 0.201 \\
+Canonical 8-mer Jaccard   & $+0.400$ & 0.160 & --- \\
+Smith--Waterman           & $+0.372$ & 0.138 & 0.116 \\
+\midrule
+GC-chosen neighbors       & $+0.150$ & 0.023 & --- \\
+GC value alone            & $+0.227$ & 0.051 & --- \\
+\midrule
+Motif $-$ alignment       & & \multicolumn{2}{c}{$+0.083\ [+0.045,+0.121]$} \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}{0.45\textwidth}\centering
+\caption{Pearson $r$ for activity prediction from neighbors, by maximum alignment
+score stratum.}
+\label{tab:strata}
+\begin{tabular}{lrcc}
+\toprule
+Max align.\ & $n$ & Align.-chosen & Motif-chosen \\
+\midrule
+22--26  & 272 & $+0.209$ & $+0.430$ \\
+26--28  & 478 & $+0.294$ & $+0.427$ \\
+28--30  & 373 & $+0.168$ & $+0.334$ \\
+30--38  & 459 & $+0.383$ & $+0.511$ \\
+38--188 & 418 & $+0.538$ & $+0.546$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+Jaccard falls between motif cosine and alignment at $r^2=0.160$. The measures differ
+in several ways, so this comparison does not isolate the effects of mismatch tolerance
+or motif position. Motif cosine also leads alignment on predictive $R^2$
+(0.201 versus 0.116).
+
+\textbf{Performance by alignment score.} The motif advantage is smaller in the
+highest alignment stratum (Table~\ref{tab:strata}). Among the 1,747 sequences at or
+below the homology cutoff, the difference in $r^2$ is $+0.092$ (95\% CI
+$[+0.052, +0.132]$). Among the 253 above it, the difference is $+0.054$ (95\% CI
+$[-0.030, +0.137]$).
+
+\begin{samepage}
+\textbf{Targeted deletion and CNN error.} The baseline CNN reaches validation
+$R^2 \approx 0.32$. On the test set, baseline MSE is 0.196 on the targets and 0.164 on
+the rest. The paired differences in Figure~\ref{fig:ablation} are $+0.0014$ at $k=1$,
+$+0.0022$ at $k=3$, and $-0.0004$ at $k=10$. All three 95\% intervals include zero.
+At $k=1$, the interval is $[-0.0022, +0.0050]$ in MSE units, an upper bound of 2.6\% of
+the targets' baseline error.\par
+\end{samepage}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.82\textwidth]{fig5_ablation.pdf}
+\caption{Experiment 2. Left: change in MSE on the 834 targets minus the change on the
+other 1,166 test sequences, compared between motif and random deletion and paired
+across 18 seeds per removal size. Right: mean change in target MSE from baseline in
+each condition.}
+\label{fig:ablation}
+\end{figure}
+
+\textbf{Similarity to training and CNN error.} In the adjusted regression
+(Figure~\ref{fig:covar}), higher GC fraction and motif-profile norm are associated
+with higher error ($+0.025$ and $+0.027$ MSE per standard deviation, respectively,
+with $p=0.003$ and $p=0.002$). Maximum motif cosine correlates with error on its own
+($r=+0.108$). In the adjusted model its coefficient is close to zero
+($+0.0008$, $p=0.93$), and the interval for maximum alignment score includes zero
+($p=0.11$). Restricting to the 1,747 sequences without a detectable homolog gives
+a motif-cosine coefficient of $+0.0045$ ($p=0.65$).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.46\textwidth]{fig6_covariates.pdf}
+\caption{Experiment 3. Mean per-sequence squared error over three seeds, regressed on
+four standardized predictors. The bars show 95\% intervals from
+heteroskedasticity-robust standard errors.}
+\label{fig:covar}
+\end{figure}
+
+\section{Discussion}
+
+\textbf{Interpreting the neighbor results.} Motif neighbors carry useful information
+about activity, even for many test sequences that align poorly to training. That is
+what I would expect if sequences with similar motifs tend to have similar activity.
+To see whether the CNN relied on those particular examples, I removed the neighbors
+and retrained. I did not detect the extra loss on the targets that I would expect if
+the model depended on those examples.
+
+Broad deletions could obscure an effect concentrated in the very closest matches.
+The $k=1$ comparison addresses that concern more directly. It removes 657 distinct
+elements and gives the tightest interval of the three removal sizes. The error
+regression is a separate check using the original training partition. It gives little
+evidence of an association between motif similarity and error after adjustment.
+
+\textbf{Comparison with random deletion.} In the right panel of
+Figure~\ref{fig:ablation}, mean target error is higher at larger removal sizes in
+both conditions, and the changes are similar. This is why I included random
+deletion: losing training data can affect performance even when the deleted
+examples were chosen at random.
+
+\textbf{Implications for homology-aware splitting.} My original worry was that
+alignment could miss similarity that inflated the CNN's performance. I found motif
+similarity among sequences that alignment scored poorly. This ablation gave little
+evidence that the CNN relied on their closest motif neighbors. Testing whether a
+motif-based filter improves a hashFrag split would require training and evaluating
+on that split.
+
+\textbf{Limitations.} The ablation intervals describe variation across training seeds
+for one CNN, one dataset, one chromosomal split, and fixed deletion sets. The error
+regression explains little of the variation across test sequences ($R^2=0.025$).
+Maximum cosine describes the closest match and may miss similarity spread across
+many training examples. I used the median cosine to define the targets before looking
+at their errors. The motif-deleted sets have slightly higher mean activity than the
+random-deleted sets, and one of the 18 seeds trains worse than the others.
+
+\textbf{Next steps.} I would repeat the ablation on another chromosomal split and
+check whether the result holds under a different normalization of the motif scores.
+Approximate nearest-neighbor search could make scaling to all 167,519 test rows more
+practical. I left AlphaGenome out because pretraining overlap complicates this
+comparison. The designed sequences of Gosai et al.\ \citep{gosai2024design} are one
+option for a follow-up study.
+
+\vspace{-2pt}
+\begin{multicols}{2}
+\scriptsize
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{multicols}
+
+\section*{Appendix}
+
+\textbf{Split sizes.} Of the 226,253 raw rows, 305 lack a chromosome assignment and
+are excluded. Split 0 puts 58,429 of the remaining 225,948 rows in the training
+partition and 167,519 in test. Each split designates seven training chromosomes,
+which gives training shares of 25.9\%, 23.5\% and 27.1\% for splits 0, 1 and 2.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\textwidth]{fig2_kmer_pca.pdf}
+\caption{PCA of 5-mer frequencies for 20,000 sequences, colored by (a) GC and (b)
+activity. No discrete clusters, and the first component is a smooth GC gradient running
+opposite to activity.}
+\label{fig:pca}
+\end{figure}
+
+\textbf{Code and data.} Scripts, run logs, figures, and the smaller result files:\\
+\url{https://github.com/EricHammarlund/egh2145-ml4fg-project}\\
+The cached similarity matrices, about 460\,MB:\\
+\url{https://drive.google.com/drive/folders/1yffRWJXvmPhnKiIIn5srP1srG-qHnVbo}\\
+The source measurements and chromosomal splits are available in the Zenodo deposit
+cited above.
+
+\textbf{Environment.} Python 3.9 on an Apple M1 Max, with numpy 2.0.2, pandas 2.3.3,
+scipy 1.13.1, scikit-learn 1.6.1, torch 2.8.0 on the MPS backend, and \texttt{parasail}
+for alignment. Exact versions are in \texttt{requirements.txt}. The alignment scan takes
+about 50 minutes, the motif scan about 20, and one ablation training run about a
+minute, so the 18-seed dose-response is roughly four hours.
+
+\textbf{Mean-centering the motif profiles.} The raw motif cosines fall between 0.73 and 0.97, which
+suggested the profiles share a large constant component compressing the differences
+between them. Mean-centering them first made both things worse
+(Figure~\ref{fig:agree}, right): correlation with GC rose from 0.285 to 0.394 and the
+OverfitNN squared Pearson correlation fell from 0.221 to 0.200. My guess is that subtracting the mean leaves
+behind the dominant axis of variation in motif space, which appears to be GC.
+
+\textbf{Validation split and learning rate.} The validation split was originally drawn from the
+already-ablated training set, so each condition early-stopped against different data and
+the ablated models came out looking better than the baseline, which is what gave it away.
+The validation elements are now chosen once, before any deletion, and are never removed.
+Separately, at a learning rate of $10^{-3}$ the baseline validation $R^2$ ranged from
+0.257 to 0.325 on identical data and some runs barely trained at all, so seed noise was
+larger than any effect worth finding. At $3\times10^{-4}$ with more patience the spread
+across 18 seeds is 0.068, and the three Experiment 3 baselines land at 0.322, 0.308 and
+0.322.
+
+\textbf{Training-set subsampling.} My first pass scored 2,000 test sequences against a
+2,000-sequence training subsample. That can miss a close homolog simply because its
+training row was not sampled. Searching all 58,429 training rows raised alignment's
+squared Pearson correlation from 0.050 to 0.138 and the share of test sequences with
+a detectable homolog from 6.8\% to 12.7\%.
+
+Table~\ref{tab:onn} reports squared Pearson correlation ($r^2$) and predictive $R^2$
+for unadjusted neighbor averages. Predictive $R^2$ also reflects how well the scale
+and mean of the neighbor predictions match the observations. The nested regressions
+instead report in-sample $R^2$ after fitting coefficients to the test sample.
+
+
+\end{document}

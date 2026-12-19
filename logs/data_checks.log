@@ -1,0 +1,105 @@
+data_checks.py
+numpy 2.0.2  pandas 2.3.3
+
+======================================================================
+A1.  ROW ACCOUNTING
+======================================================================
+rows in Agarwal_K562.tsv:                      226,253
+  missing seq:                      0
+  missing mean_value:               0
+  missing chrom:                    305
+  rows missing at least one:        305
+rows surviving the filters:         225,948
+  (also dropped: non-numeric mean_value: 0)
+total dropped:                      305
+adapters trimmed: 5' 15 bp, 3' 15 bp -> 200 bp insert
+
+reconciliation: 226,253 raw - 305 dropped = 225,948 usable
+
+======================================================================
+A2.  SPLIT SIZES
+======================================================================
+split   train chroms  train rows   test rows   train %
+0       7               58,429     167,519     25.9%
+        chr6, chr2, chr4, chr13, chr18, chr9, chr21
+1       7               53,047     172,901     23.5%
+        chr16, chr14, chr21, chr7, chr12, chr22, chr5
+2       7               61,195     164,753     27.1%
+        chr17, chr6, chr18, chr10, chr22, chr13, chr11
+
+======================================================================
+A3.  CHROMOSOME INVENTORY
+======================================================================
+chrom           rows  in split-0 train?
+chr1          22,437  no
+chr2          19,207  yes
+chr11         18,186  no
+chr6          13,505  yes
+chr8          12,513  no
+chr3          11,973  no
+chr7          11,189  no
+chr16         10,807  no
+chrx           9,749  no
+chr12          9,676  no
+chr20          9,442  no
+chr17          9,216  no
+chr5           9,143  no
+chr10          9,139  no
+chr4           8,567  yes
+chr19          8,132  no
+chr9           7,587  yes
+chr15          6,341  no
+chr14          5,236  no
+chr22          4,291  no
+chr18          3,434  yes
+chr13          3,424  yes
+chr21          2,705  yes
+chry              49  no
+
+distinct chromosomes: 24
+non-standard chromosome labels: none
+
+======================================================================
+B.  PAIRED BOOTSTRAP ON THE R^2 VALUES
+======================================================================
+training rows: 58,429   test pool: 167,519   test subsample: 2,000
+loading cached similarity matrices ...
+test sequences above SW 60: 253 (12.7%)
+
+--- ALL TEST SEQUENCES  (n = 2,000) ---
+  [squared Pearson]
+    Smith-Waterman   0.138   95% CI [0.105, 0.173]
+    motif cosine     0.221   95% CI [0.185, 0.259]
+    difference       +0.083   95% CI [+0.045, +0.121]
+    resamples with motif <= SW: 0.000
+  [predictive R^2 ]
+    Smith-Waterman   0.116   95% CI [0.068, 0.161]
+    motif cosine     0.201   95% CI [0.151, 0.248]
+    difference       +0.085   95% CI [+0.037, +0.133]
+    resamples with motif <= SW: 0.000
+
+--- HOMOLOGS ONLY (max SW > 60)  (n = 253) ---
+  [squared Pearson]
+    Smith-Waterman   0.323   95% CI [0.212, 0.443]
+    motif cosine     0.377   95% CI [0.275, 0.480]
+    difference       +0.054   95% CI [-0.030, +0.137]
+    resamples with motif <= SW: 0.110
+  [predictive R^2 ]
+    Smith-Waterman   0.301   95% CI [0.119, 0.433]
+    motif cosine     0.374   95% CI [0.243, 0.474]
+    difference       +0.073   95% CI [-0.031, +0.195]
+    resamples with motif <= SW: 0.093
+
+--- NO DETECTABLE HOMOLOG (max SW <= 60)  (n = 1,747) ---
+  [squared Pearson]
+    Smith-Waterman   0.099   95% CI [0.070, 0.131]
+    motif cosine     0.191   95% CI [0.154, 0.230]
+    difference       +0.092   95% CI [+0.052, +0.132]
+    resamples with motif <= SW: 0.000
+  [predictive R^2 ]
+    Smith-Waterman   0.076   95% CI [0.030, 0.120]
+    motif cosine     0.164   95% CI [0.109, 0.214]
+    difference       +0.088   95% CI [+0.034, +0.140]
+    resamples with motif <= SW: 0.001
+
+wrote out_checks/data_checks_summary.txt
